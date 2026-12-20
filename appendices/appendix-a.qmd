@@ -6,10 +6,12 @@ ChatGPT Work Mode with Codex used a shell, Python with pyreadstat, R with surviv
 
 ### Prompts and iteration
 
-Two user instructions established the workflow. The [prompt record](appendices/ai-prompts.md) gives their exact wording.
+Three user prompts guided the workflow. The [prompt record](appendices/ai-prompts.md) gives their exact wording.
 
 1. “Read it and understand. Read also Suggested reading. Wait for my order to execute.” The original setup request defined the shared rubric and asked the assistant to consult the suggested material.
 2. “using the same assignment instructions, use this dataset, make the assignment, make a new github and posit connect.” The new request switched the input and called for a separate publication.
+
+3. “Check the breast cancer survival assignment against the submission checklist. Is everything ready to submit?” The review identified the need for a third prompt and group confirmation of the self-assessment.
 
 The assistant iterated through SPSS label checks, a primary Cox fit, spline sensitivity analysis and independent calculations. For example, discovering tied deaths led to an Efron verification calculation. The analytic choices were proposed by the assistant and should be reviewed by the group.
 
