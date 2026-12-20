@@ -1,0 +1,28 @@
+## Appendix A. AI workflow
+
+### Environment and context
+
+ChatGPT Work Mode with Codex used a shell, Python with pyreadstat, R with survival and knitr, and Quarto. The assignment brief and the supplied SPSS variable and value labels established the workflow and analytic definitions. The assistant worked with local analysis columns and used aggregate summaries in the report. The identifier, original file and private CSV are excluded from public publication. The repository contains a separate mock dataset.
+
+### Prompts and iteration
+
+Two user instructions established the workflow. The [prompt record](appendices/ai-prompts.md) gives their exact wording.
+
+1. “Read it and understand. Read also Suggested reading. Wait for my order to execute.” The original setup request defined the shared rubric and asked the assistant to consult the suggested material.
+2. “using the same assignment instructions, use this dataset, make the assignment, make a new github and posit connect.” The new request switched the input and called for a separate publication.
+
+The assistant iterated through SPSS label checks, a primary Cox fit, spline sensitivity analysis and independent calculations. For example, discovering tied deaths led to an Efron verification calculation. The analytic choices were proposed by the assistant and should be reviewed by the group.
+
+### Workflow architecture
+
+Python parsed SPSS metadata and selected analysis columns. R supported the survival estimators and separate numerical checks. Quarto brought the results and prose together. GitHub hosts the source and simulation and Posit Connect Cloud hosts the static report. One assistant carried out the workflow.
+
+```{mermaid}
+flowchart TD
+ A["Read brief and SPSS labels"] --> B["Select private analysis columns"]
+ B --> C["Fit and check survival models"]
+ C --> D{"Independent checks agree?"}
+ D -->|No| C
+ D -->|Yes| E["Render aggregate report"]
+ E --> F["Publish report and synthetic workflow"]
+```

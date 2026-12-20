@@ -1,0 +1,8 @@
+*.sav
+*.zsav
+*.por
+data/*.csv
+!data/synthetic.csv
+.quarto/
+.Rhistory
+.RData

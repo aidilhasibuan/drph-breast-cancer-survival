@@ -1,0 +1,106 @@
+---
+title: "Survival by Axillary Lymph Node Status in Breast Cancer"
+subtitle: "Continuous Assessment for AI-Assisted Survival Analysis"
+author: "Dr. Aidil Hasibuan bin Abd Rahman"
+format:
+  html:
+    embed-resources: true
+    toc: true
+engine: knitr
+execute:
+  echo: false
+---
+
+```{r}
+source("R/analysis.R")
+library(knitr)
+observed <- nzchar(Sys.getenv("BREAST_ANALYSIS_CSV"))
+```
+
+`r if (observed) "Results from the supplied SPSS dataset. The public repository contains a separate simulated sample." else "**Synthetic demonstration.** Results below are generated from the public simulated sample."`
+
+## Objectives
+
+Among the breast cancer records supplied, how does survival differ between individuals with and without positive axillary lymph nodes? The primary objective was to compare observed survival between nodal groups. The secondary objective was to estimate the association between nodal status and the hazard of recorded death after adjustment for age and pathological tumour size.
+
+Follow-up was measured in months from the recorded start of observation. The file does not define the clinical time origin. Death was coded 1. Records coded 0 were right-censored at their recorded follow-up time. The cause of death and censoring reasons were undocumented.
+
+## Analysis
+
+We used the supplied SPSS value labels and excluded the source identifier before modelling. We validated follow-up and coding. Kaplan–Meier estimation and the log-rank test used all eligible records. We fit a complete-case Cox model with Efron handling of tied event times. Nodal status was the exposure of interest. Age and tumour size were retained as baseline prognostic variables that could explain part of the nodal association. Age was scaled in 10-year increments and size in centimetres.
+
+We checked proportional hazards using scaled Schoenfeld residual tests for each term and the model overall. We assessed functional form by comparing the prespecified linear model with natural splines for age and size. We also refit after omitting the most influential case for nodal status, and fit an age-adjusted model in the full cohort to assess the combined impact of excluding tumour size and including records with missing size. We omitted interactions given the limited number of deaths.
+
+## Results
+
+The analysis included `r nrow(d)` records, with `r sum(d$status)` deaths and `r sum(d$status==0)` right-censored. The Cox model used `r nrow(cc)` records and `r sum(cc$status)` deaths. Missing tumour size excluded `r nrow(d)-nrow(cc)` records. The log-rank statistic was χ²(1) = `r fmt(lr_stat)` (p `r if(lp<.001) "< 0.001" else paste("=",pval(lp))`).
+
+```{r}
+#| label: tbl-outcomes
+#| tbl-cap: "Observed follow-up and 60-month Kaplan–Meier survival by nodal status"
+groups <- split(d,d$node)
+median_text <- function(x) ifelse(is.na(x),"Not reached",fmt(x))
+kable(data.frame(Group=levels(d$node), Records=sapply(groups,nrow),
+ Deaths=sapply(groups,function(z) sum(z$status)), Censored=sapply(groups,function(z) sum(z$status==0)),
+ `60-month survival`=pct(s60$surv), `95% CI (60 months)`=paste(pct(s60$lower),pct(s60$upper),sep="–"),
+ `Median months`=median_text(med[,"median"]),
+ `Median 95% CI`=paste(median_text(med[,"0.95LCL"]),median_text(med[,"0.95UCL"]),sep=" / "),
+ check.names=FALSE),row.names=FALSE)
+```
+
+```{r}
+#| label: fig-km
+#| fig-cap: "Kaplan–Meier estimates displayed at prespecified 12-month landmarks, with numbers at risk. Displayed steps group the timing of individual events."
+#| fig-width: 7.5
+#| fig-height: 4.6
+tt <- seq(0,120,12)
+land <- summary(km,times=tt,extend=TRUE,data.frame=TRUE)
+colors <- c("#175578","#A44429")
+ylim <- c(max(0,floor(min(land$surv)*10)/10-.05),1)
+layout(matrix(1:2),heights=c(4,1.2))
+par(mar=c(3,5,1,1))
+plot(NA,xlim=range(tt),ylim=ylim,xlab="",ylab="Estimated survival",xaxt="n")
+axis(1,at=tt)
+for(i in 1:2) lines(tt,land$surv[land$strata==unique(land$strata)[i]],type="s",col=colors[i],lwd=2)
+legend("bottomleft",levels(d$node),col=colors,lwd=2,bty="n")
+par(mar=c(1,5,0,1),xpd=NA)
+plot.new()
+plot.window(xlim=range(tt),ylim=c(0,3))
+text(0,2.6,"Number at risk",adj=0)
+for(i in 1:2) text(tt,2-i*.65,sapply(tt,function(t)sum(groups[[i]]$time>=t)),col=colors[i],cex=.85)
+text(60,0,"Follow-up (months)",cex=.85)
+```
+
+```{r}
+#| label: tbl-cox
+#| tbl-cap: "Adjusted Cox estimates and proportional hazards tests"
+kable(data.frame(Term=c("Node-positive vs node-negative","Age per 10 years","Tumour size per cm"),
+ HR=fmt(tab$conf.int[,1]), `95% CI`=ci(tab$conf.int[,3],tab$conf.int[,4]),
+ `Wald p`=pval(tab$coefficients[,5]), `PH p`=pval(ph$table[1:3,3]),check.names=FALSE),
+ row.names=FALSE)
+```
+
+The global proportional hazards test gave p = `r pval(ph$table["GLOBAL","p"])`. The joint spline comparison gave p = `r pval(fxp)`. The node-positive HR was `r fmt(exp(coef(flex)[1]))` (95% CI `r ci(exp(confint(flex)[1,1]),exp(confint(flex)[1,2]))`) with flexible age and size terms and `r fmt(exp(coef(drop1fit)[1]))` after excluding the most influential case. The full-cohort age-adjusted HR was `r fmt(exp(coef(no_size)[1]))`.
+
+## Interpretation
+
+At 60 months, estimated survival was `r pct(s60$surv[2])` with positive nodes and `r pct(s60$surv[1])` with negative nodes. The adjusted nodal HR was `r fmt(tab$conf.int[1,1])`, comparing the instantaneous hazard of recorded death among individuals still at risk with the same age and tumour size. The proportional hazards test did not detect a departure at the 5% level. The flexible fit is relevant to the interpretation of age and size because linear terms impose constant hazard ratios per unit. The nodal estimate was similar under both specifications.
+
+Complete-case selection may bias the estimate if missing size is related to prognosis. The age-only comparison changes both the analysis population and the adjustment set, so their contributions cannot be isolated. Treatment, recruitment and follow-up procedures are undocumented. Independent censoring cannot be verified, and late estimates rely on few observations. The analysis describes a prognostic association and cannot establish a treatment effect or support population-level projections.
+
+## Summary
+
+Positive nodal status was associated with lower estimated survival and a higher adjusted death hazard in the supplied dataset. A similar nodal estimate under flexible adjustment supports the robustness of this comparison to the chosen functional form. Documented cohort entry, treatment and follow-up procedures would help assess the result's applicability.
+
+**Main-text word count:** 530
+
+{{< include appendices/appendix-a.qmd >}}
+
+{{< include appendices/appendix-b.qmd >}}
+
+## References
+
+- Hosmer DW Jr, Lemeshow S, May S. *Applied Survival Analysis*. 2nd ed. Wiley, 2008.
+- Kleinbaum DG, Klein M. *Survival Analysis: A Self-Learning Text*. 3rd ed. Springer, 2012.
+- Therneau TM. *A Package for Survival Analysis in R*. [CRAN survival package](https://cran.r-project.org/package=survival).
+- Quarto. [Using R](https://quarto.org/docs/computations/r.html).

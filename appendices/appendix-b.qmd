@@ -1,0 +1,29 @@
+## Appendix B. Evaluation of the report
+
+### Verification and findings
+
+- Checked time and outcome labels against the SPSS metadata. The coding distinguishes recorded death from censoring. The clinical entry point and cause of death could not be established, so the report does not claim diagnosis-based or cancer-specific survival.
+- Checked nodal grouping against the count of positive axillary nodes, with full agreement. Missing pathological size explains the difference between the Kaplan–Meier and Cox analysis populations.
+- Separately reconstructed the Kaplan–Meier product at 60 months and the log-rank risk-set statistic. A direct Efron partial likelihood optimization independently reproduced Cox coefficients and standard errors within 0.0001.
+- The combined spline test flagged possible nonlinearity. We reported the flexible nodal estimate beside the linear fit. Individual event times are excluded from the public figure by displaying estimates at yearly landmarks.
+
+### Provisional rubric self-assessment
+
+| Criterion | Score | Rationale |
+|---|---:|---|
+| Objectives | 4/5 | Defines the observed outcome and censoring. Clinical time origin is unverified. |
+| Analysis | 14/15 | Includes prespecified models, assumption tests and sensitivity checks. Missing data are handled by complete cases. |
+| Results | 14/15 | Includes risk counts, survival CIs, median availability, adjusted HRs and PH tests. Curves use yearly landmarks. |
+| Interpretation | 14/15 | Distinguishes hazards and probabilities and addresses missingness and applicability. |
+| Summary | 5/5 | Summarises the association and scope. |
+| Writing and word limit | 5/5 | All required sections and a main-text word count are included. |
+| AI environment and context | 5/5 | Identifies the tools, inputs and data handling. |
+| Prompts | 3/5 | Gives the actual user directions, with limited iteration in user prompts. |
+| Workflow architecture | 9/10 | Explains the roles of the tools and includes a diagram. |
+| Evaluation | 13/15 | Uses independent numerical checks. Interval estimates were not separately derived. |
+| Reproducibility | 5/5 | Includes source, dictionary, synthetic inputs and runnable verification scripts. |
+| **Total** | **91/100** | **AI-assisted estimate pending group review.** |
+
+### Reflection
+
+AI assisted with coding and verification. Human review remains important for confirming the data’s provenance, interpreting the clinical meaning of follow-up, and checking that the report answers the assignment question. The group should confirm the provisional self-assessment before submission.

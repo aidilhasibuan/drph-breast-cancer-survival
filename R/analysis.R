@@ -1,0 +1,26 @@
+library(survival)
+input <- Sys.getenv("BREAST_ANALYSIS_CSV", "data/synthetic.csv")
+d <- read.csv(input)
+stopifnot(all(complete.cases(d[c("time","status","ln_yesno","age")])),
+          all(d$time > 0), all(d$status %in% 0:1), all(d$ln_yesno %in% 0:1))
+d$node <- factor(d$ln_yesno, levels=0:1, labels=c("Node-negative","Node-positive"))
+d$age10 <- (d$age-55)/10
+cc <- d[complete.cases(d$pathsize), ]
+km <- survfit(Surv(time,status) ~ node, d, conf.type="log-log")
+lr <- survdiff(Surv(time,status) ~ node, d)
+lp <- pchisq(lr$chisq,1,lower.tail=FALSE)
+cx <- coxph(Surv(time,status) ~ node + age10 + pathsize, cc, ties="efron",x=TRUE)
+ph <- cox.zph(cx)
+flex <- update(cx, . ~ node + splines::ns(age10,3) + splines::ns(pathsize,3))
+fxp <- pchisq(2*(as.numeric(logLik(flex))-as.numeric(logLik(cx))),4,lower.tail=FALSE)
+no_size <- coxph(Surv(time,status) ~ node + age10, d, ties="efron")
+impact <- which.max(abs(residuals(cx,type="dfbeta")[,1]))
+drop1fit <- update(cx,data=cc[-impact,])
+s60 <- summary(km,times=60,data.frame=TRUE)
+tab <- summary(cx)
+med <- summary(km)$table
+lr_stat <- unname(lr$chisq)
+fmt <- function(x) formatC(x, format="f", digits=2)
+pct <- function(x) sprintf("%.1f%%", 100*x)
+ci <- function(lo, hi) paste(fmt(lo), fmt(hi), sep="–")
+pval <- function(x) format.pval(x, digits=3, eps=.001)
