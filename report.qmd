@@ -19,6 +19,13 @@ observed <- nzchar(Sys.getenv("BREAST_ANALYSIS_CSV"))
 
 `r if (observed) "Results from the supplied SPSS dataset. The public repository contains a separate simulated sample." else "**Synthetic demonstration.** Results below are generated from the public simulated sample."`
 
+### Group members {.unlisted .unnumbered}
+
+- Dr. Aidil Hasibuan bin Abd Rahman
+- Dr. Amalina binti Anuar
+- Dr. Yazreen Najihah binti Mohd Nor
+- Dr. Madiihah binti Mohamad Nasriff
+
 ## Objectives
 
 Among the breast cancer records supplied, how does survival differ between individuals with and without positive axillary lymph nodes? The primary objective was to compare observed survival between nodal groups. The secondary objective was to estimate the association between nodal status and the hazard of recorded death after adjustment for age and pathological tumour size.
