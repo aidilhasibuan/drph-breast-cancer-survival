@@ -7,7 +7,7 @@
 - Separately reconstructed the Kaplan–Meier product at 60 months and the log-rank risk-set statistic. A direct Efron partial likelihood optimization independently reproduced Cox coefficients and standard errors within 0.0001.
 - The combined spline test flagged possible nonlinearity. We reported the flexible nodal estimate beside the linear fit. Individual event times are excluded from the public figure by displaying estimates at yearly landmarks.
 
-### Provisional rubric self-assessment
+### Group rubric self-assessment
 
 | Criterion | Score | Rationale |
 |---|---:|---|
@@ -22,8 +22,8 @@
 | Workflow architecture | 9/10 | Explains the roles of the tools and includes a diagram. |
 | Evaluation | 13/15 | Uses independent numerical checks. Interval estimates were not separately derived. |
 | Reproducibility | 5/5 | Includes source, dictionary, synthetic inputs and runnable verification scripts. |
-| **Total** | **91/100** | **AI-assisted estimate pending group review.** |
+| **Total** | **91/100** | **Reviewed and confirmed by the group.** |
 
 ### Reflection
 
-AI assisted with coding and verification. Human review remains important for confirming the data’s provenance, interpreting the clinical meaning of follow-up, and checking that the report answers the assignment question. The group should confirm the provisional self-assessment before submission.
+AI assisted with coding and verification. Human review remains important for confirming the data’s provenance, interpreting the clinical meaning of follow-up, and checking that the report answers the assignment question. The group reviewed and confirmed the self-assessment.
