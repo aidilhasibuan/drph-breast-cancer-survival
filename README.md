@@ -1,5 +1,7 @@
 # AI-Assisted Breast Cancer Survival Analysis
 
+**[Open the rendered report on Posit Connect Cloud](https://01a29127-1279-2530-ccda-2b3a4118dc13.share.connect.posit.cloud/)**
+
 The rendered report uses the supplied SPSS breast cancer data. The original dataset and all row-level exports from it are excluded from this repository. The lecturer can request the supplied data from the group through the appropriate private channel.
 
 ## Group members
